@@ -1,0 +1,174 @@
+{
+ "track_max_individuals": {
+  "value": 19,
+  "default": 1024,
+  "reason": "scene parameter: 19 mice in the arena (task definition)"
+ },
+ "detect_type": {
+  "value": "precomputed",
+  "default": "none",
+  "reason": "defines X02: TRex reads the v4 detector boxes instead of segmenting the video (separates detection from TRex's tracking)"
+ },
+ "detect_precomputed_file": {
+  "value": "OUT/v4_precomputed.csv (copy of /workspace/runs/trex_prep/v4_precomputed_k0-7199_s035.csv, made by prep.py precomputed)",
+  "default": "\"\" (empty)",
+  "reason": "the v4 detections, frame_id 4052512-4059711, score >= 0.35, columns frame,x,y,w,h; frame = frame_id - 4052512; x,y = TOP-LEFT corner (TRex 2.0.1 convention when w/h columns exist and the x column name does not contain 'centroid'; verified, README section 7)"
+ },
+ "detect_threshold": {
+  "value": 35,
+  "default": 15,
+  "reason": "same settings file as M02; practically no effect here: TRex turns the precomputed boxes into filled rectangle blobs (num_pixels == blob_width*blob_height for 98.7% of the exported rows of the archived run; the other 1.3% were not investigated)"
+ },
+ "cm_per_pixel": {
+  "value": 0.16,
+  "default": 0,
+  "reason": "scene parameter (estimate): v4 keypoint nose-tail_base length p90 = 56.2 px taken as about 9 cm adult body length; the real arena size is not recorded. Only sets the cm units of track_size_filter and track_max_speed"
+ },
+ "meta_real_width": {
+  "value": 163.84,
+  "default": 0,
+  "reason": "= 1024 px * 0.16 so that TRex's own cm_per_pixel derivation agrees with cm_per_pixel"
+ },
+ "track_size_filter": {
+  "value": [
+   [
+    15,
+    92
+   ]
+  ],
+  "default": [],
+  "reason": "scene parameter, DIFFERENT from M02 ([4,41]): blobs are filled boxes, so the filter is in box-area units; [15,92] cm2 = [586,3594] px2 brackets v4 box areas p1-p99 = 847-2944 px2. With M02's [4,41] (first X02 attempt, X02_trex_v4det_smoke) every box > 1602 px2, about half of them, was discarded as noise"
+ },
+ "track_max_speed": {
+  "value": 120,
+  "default": 0,
+  "reason": "same as M02: 120 cm/s = 750 px/s = 25 px/frame; v4 box nearest-neighbour displacement p99.5 = 17.3 px/frame"
+ },
+ "track_include": {
+  "value": [
+   [
+    [
+     45,
+     35
+    ],
+    [
+     1010,
+     35
+    ],
+    [
+     1010,
+     990
+    ],
+    [
+     45,
+     990
+    ]
+   ]
+  ],
+  "default": [],
+  "reason": "scene parameter: arena ROI from docs/agent-brief.md (all v4 boxes lie in x 45-1010, y 35-990), pixel coordinates"
+ },
+ "auto_train": {
+  "value": "true in trex_params.settings, overridden by -auto_train false on the command line of the convert call that produced the result",
+  "default": false,
+  "reason": "the experiment card asks for visual identification (true); it crashes in TRex 2.0.1 on this video (README section 7), so the delivered run only converts + tracks"
+ },
+ "gpu_torch_device": {
+  "value": "cuda in trex_params.settings, overridden by -gpu_torch_device cpu on the convert call (with CUDA_VISIBLE_DEVICES empty)",
+  "default": "automatic",
+  "reason": "needed to run: the GPU is only used by the visual-identification step, which runs under the GPU lock"
+ },
+ "app_check_for_updates": {
+  "value": "manually",
+  "default": "none",
+  "reason": "no network: 'manually' = never check online automatically (default 'none' = not decided yet, the GUI would ask)"
+ },
+ "output_fields": {
+  "value": [
+   [
+    "X",
+    [
+     "RAW",
+     "WCENTROID"
+    ]
+   ],
+   [
+    "Y",
+    [
+     "RAW",
+     "WCENTROID"
+    ]
+   ],
+   [
+    "X",
+    [
+     "RAW",
+     "CENTROID"
+    ]
+   ],
+   [
+    "Y",
+    [
+     "RAW",
+     "CENTROID"
+    ]
+   ],
+   [
+    "frame",
+    []
+   ],
+   [
+    "missing",
+    []
+   ],
+   [
+    "num_pixels",
+    []
+   ],
+   [
+    "blobid",
+    []
+   ],
+   [
+    "blob_x",
+    []
+   ],
+   [
+    "blob_y",
+    []
+   ],
+   [
+    "blob_width",
+    []
+   ],
+   [
+    "blob_height",
+    []
+   ],
+   [
+    "tracklet_id",
+    []
+   ],
+   [
+    "visual_identification_p",
+    []
+   ],
+   [
+    "time",
+    []
+   ]
+  ],
+  "default": "X/Y (WCENTROID, HEAD), VX/VY/AX/AY, ANGLE, midline, SPEED, ... (no blob bounds)",
+  "reason": "needed for the output: blob bounds give the box of the common result format; export only, no effect on tracking"
+ },
+ "command_line": {
+  "value": "trex -i VIDEO -d OUT/convert -s OUT/trex_params.settings -task convert -nowindow -auto_quit -auto_train false -gpu_torch_device cpu [-video_conversion_range [0,N] if N<7200]",
+  "default": "GUI",
+  "reason": "needed to run: headless batch mode (no DISPLAY in the container); -video_conversion_range only for the 900-frame smoke run"
+ },
+ "environment": {
+  "value": "YOLO_OFFLINE=1, OMP/MKL/OPENBLAS/NUMEXPR_NUM_THREADS=16, taskset -c 48-63, QT_QPA_PLATFORM=offscreen, LD_PRELOAD=libnss_wrapper.so (+NSS_WRAPPER_PASSWD/GROUP), HOME=/workspace/methods/trex/home",
+  "default": "-",
+  "reason": "telemetry off (ultralytics); cluster rule <= 16 CPU threads; nss_wrapper needed to start TRex at all (README section 7)"
+ }
+}

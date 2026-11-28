@@ -1,0 +1,17 @@
+{
+  "input.score_filter": {
+    "value": "none: all 120156 detector boxes of frames 4052512-4059711 are passed to update() (minimum score in the file 0.3504)",
+    "default": "n/a (not a boxmot parameter; a detector normally applies its own confidence threshold before the tracker)",
+    "reason": "scene/fairness: the tracker's own thresholds decide what is used (ByteTrack track_thresh 0.6 for first-pass matching and new tracks, min_conf 0.1 for the low-score pass); all trackers and methods of the benchmark receive the same boxes"
+  },
+  "input.class_id": {
+    "value": 0,
+    "default": "n/a (boxmot update() input is [x1,y1,x2,y2,score,class])",
+    "reason": "needed to run: single-class (mouse) detector; per_class stays False"
+  },
+  "frame_rate": {
+    "value": "not set",
+    "default": "no such parameter in boxmot 26.0.0 ByteTrack (lifetime max_lost_frames=30 counts frames)",
+    "reason": "documented only: the video is 30 fps, so the frame-count defaults equal the original ByteTrack frame_rate=30, track_buffer=30"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "_comment": "X03 (SLEAP / sleap-nn 0.3.5 tracker only, track-only mode, on the v4 detections). Non-default settings only; everything not listed is the sleap-nn predict / classic-tracker default. Archived run: /workspace/runs/X03_sleap_v4det.",
+  "input.detections": {
+    "value": "/workspace/data/v4_detections_window.csv, frame_id 4052512-4059711 (k = frame_id - 4052512), score >= 0.35",
+    "default": null,
+    "reason": "input: 0.35 is the v4 tracker's own detection threshold (docs/agent-brief.md section 3)"
+  },
+  "input.keypoint_min_score": {
+    "value": "keypoints with v4 score < 0.2 set to missing (NaN)",
+    "default": null,
+    "reason": "input conversion (track-only mode has no threshold of its own for external keypoints); the archived notes give no further reason; 0.2 equals sleap-nn's default peak_threshold for its own predictions"
+  },
+  "input.instance": {
+    "value": "one PredictedInstance per detection on M03's 8-node skeleton: points = v4 keypoints, point_scores = v4 keypoint scores, score = v4 box score; the v4 box itself is not passed",
+    "default": null,
+    "reason": "input: the classic tracker associates by keypoints (OKS); a SLEAP instance has no box field"
+  },
+  "predict --tracking (no --model_paths = track-only)": {
+    "value": true,
+    "default": false,
+    "reason": "the task is tracking; sleap-nn docs: omit --model_paths for track-only mode"
+  },
+  "predict --candidates_method": {
+    "value": "local_queues",
+    "default": "fixed_window",
+    "reason": "same as M03: sleap-nn 0.3.5 docs, Tracking guide, Example Configurations -> Crowded Scenes"
+  },
+  "predict --tracking_window_size": {
+    "value": 10,
+    "default": 5,
+    "reason": "same as M03: docs Crowded Scenes example"
+  },
+  "predict --max_tracks": {
+    "value": 19,
+    "default": null,
+    "reason": "scene parameter: 19 mice (the docs example uses 10)"
+  },
+  "predict --device": {
+    "value": "cpu",
+    "default": "auto",
+    "reason": "track-only needs no GPU (CUDA_VISIBLE_DEVICES empty)"
+  },
+  "convert.min_box_side_px": {
+    "value": 20,
+    "default": null,
+    "reason": "common output rule for pose-only methods (docs/agent-brief.md section 4): box = visible-keypoint extent, each side at least 20 px"
+  }
+}

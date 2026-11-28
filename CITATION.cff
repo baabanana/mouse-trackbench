@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, its data or its results, please cite them as below, and cite the methods you use (docs/references.bib)."
+title: "mouse-trackbench: published long-term multi-animal tracking methods on 19 RFID-tagged mice, scored by one scorer"
+type: software
+authors:
+  - name: "The Trumouse authors"
+repository-code: "https://github.com/baabanana/mouse-trackbench"
+version: "1.0.0"
+license: AGPL-3.0-only
+keywords:
+  - multi-animal tracking
+  - identity
+  - mice
+  - RFID
+  - benchmark
+references:
+  - type: data
+    title: "rec1-identity-gold-4min-v1: 4 minutes of 19 RFID-tagged mice with a human-confirmed identity gold standard"
+    authors:
+      - name: "The Trumouse authors"
+    license: CC-BY-4.0
+    notes: "Not public; available on request (contact the authors via the poster page, https://neuroalliance26.murinova.com)."
+  - type: data
+    title: "trackbench-results-v1: outputs and scores of every run in the comparison"
+    authors:
+      - name: "The Trumouse authors"
+    license: CC-BY-4.0
+    notes: "Not public; available on request (contact the authors via the poster page, https://neuroalliance26.murinova.com)."
+  - type: software
+    title: "mouse-identity-gold"
+    authors:
+      - name: "The Trumouse authors"
+    repository-code: "https://github.com/baabanana/mouse-identity-gold"
+    license: MIT

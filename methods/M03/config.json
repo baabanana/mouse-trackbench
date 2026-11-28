@@ -1,0 +1,83 @@
+{
+  "_comment": "M03 (SLEAP / sleap-nn 0.3.5, trained here). Non-default settings only. 'default' = what sleap-nn 0.3.5 / sleap-io 0.9.6 would do: for training the output of `sleap-nn config train.slp --auto`, for inference/tracking the `sleap-nn predict` defaults. Everything not listed is the default. Archived run: /workspace/runs/M03_sleap (models_v2, full).",
+  "dataset.split": {
+    "value": "train split (1237 images) for training, val split (142 images) for validation, test split unused",
+    "default": "sleap-nn: random 10% of the training labels as validation (data_config.validation_fraction 0.1)",
+    "reason": "data: use the split the dataset ships with (same data as the v4 detector)"
+  },
+  "dataset.resize_to_1024": {
+    "value": "391 train images that are not 1024x1024 (197 x 2048, 54 x 2000, 140 x 640, all square) resized to 1024x1024, keypoints scaled by the same factor (INTER_AREA down, INTER_LINEAR up), written as new PNGs",
+    "default": "images used at their own size (sleap-nn pads every frame to the largest size in the set)",
+    "reason": "data: the v4 detector was trained the same way (ultralytics imgsz 1024); avoids padding every frame to 2048x2048; our video is 1024x1024"
+  },
+  "dataset.drop_instances_without_keypoints": {
+    "value": "dropped (train 204, val 63 instances with a box but no visible keypoint)",
+    "default": "sleap-io's Ultralytics reader keeps them as instances with all points missing",
+    "reason": "needed to run: a SLEAP pose instance needs at least one point"
+  },
+  "dataset.skeleton": {
+    "value": "node names from data.yaml (nose, left_ear, right_ear, neck, back, tail_base, head, lumbar); edges nose-head, head-left_ear, head-right_ear, head-neck, neck-back, back-lumbar, lumbar-tail_base; symmetry left_ear/right_ear (flip_idx); reader's per-line tracks removed",
+    "default": "sleap-io reader: nodes point_0..point_7, no symmetry, instances named track_0, track_1, ... by line order",
+    "reason": "data: the line-order tracks are not identities and would make the config generator assume identity labels"
+  },
+  "data_config.val_labels_path": {
+    "value": "<work>/data/val.slp",
+    "default": null,
+    "reason": "data: our val split (see dataset.split)"
+  },
+  "data_config.preprocessing.ensure_grayscale": {
+    "value": true,
+    "default": false,
+    "reason": "needed to run: the generator chose in_channels=1, but some JPEG/PNG files decode as 3-channel; the first training attempt crashed in batch collation ([1,1,512,512] vs [1,3,512,512])"
+  },
+  "data_config.data_pipeline_fw": {
+    "value": "torch_dataset_cache_img_memory",
+    "default": "torch_dataset",
+    "reason": "budget: images cached in RAM (speed only)"
+  },
+  "trainer_config.train_data_loader.num_workers / val_data_loader.num_workers": {
+    "value": 6,
+    "default": 0,
+    "reason": "budget: parallel data loading (sleap-nn allows workers only with caching); speed only"
+  },
+  "trainer_config.visualize_preds_during_training": {
+    "value": false,
+    "default": true,
+    "reason": "budget: saves time; no effect on the model"
+  },
+  "lightning.Trainer.max_time": {
+    "value": "centroid 30 min; centered_instance 42.6 min (= 60 min - centroid wall 804 s - 4 min margin); both stages ended by early stopping before the cap",
+    "default": "no time limit (max_epochs 200 + early stopping, patience 5)",
+    "reason": "budget: 60 min wall clock for all training (experiment card M03 train_limit_min 60); injected by _shared/sleap/train_capped.py"
+  },
+  "predict --tracking": {
+    "value": true,
+    "default": false,
+    "reason": "the task is tracking"
+  },
+  "predict --candidates_method": {
+    "value": "local_queues",
+    "default": "fixed_window",
+    "reason": "sleap-nn 0.3.5 docs, Tracking guide, Example Configurations -> Crowded Scenes"
+  },
+  "predict --tracking_window_size": {
+    "value": 10,
+    "default": 5,
+    "reason": "sleap-nn 0.3.5 docs, Crowded Scenes example"
+  },
+  "predict --max_tracks": {
+    "value": 19,
+    "default": null,
+    "reason": "scene parameter: 19 mice (the Crowded Scenes example uses 10)"
+  },
+  "predict --device": {
+    "value": "cuda",
+    "default": "auto",
+    "reason": "explicit; one GPU (CUDA_VISIBLE_DEVICES=0)"
+  },
+  "convert.min_box_side_px": {
+    "value": 20,
+    "default": null,
+    "reason": "common output rule for pose-only methods (docs/agent-brief.md section 4): box = visible-keypoint extent, each side at least 20 px"
+  }
+}

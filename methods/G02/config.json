@@ -1,0 +1,27 @@
+{
+  "input.score_filter": {
+    "value": "none: all 120156 detector boxes of frames 4052512-4059711 are passed to update() (minimum score in the file 0.3504)",
+    "default": "n/a (not a boxmot parameter; a detector normally applies its own confidence threshold before the tracker)",
+    "reason": "scene/fairness: the tracker's own thresholds decide what is used (BoT-SORT track_high_thresh 0.6297 for first-pass matching, new_track_thresh 0.6246 for new tracks, track_low_thresh 0.1014 for the low-score pass); all trackers and methods of the benchmark receive the same boxes"
+  },
+  "input.class_id": {
+    "value": 0,
+    "default": "n/a (boxmot update() input is [x1,y1,x2,y2,score,class])",
+    "reason": "needed to run: single-class (mouse) detector; per_class stays False"
+  },
+  "reid.model": {
+    "value": "/workspace/methods/mot_baselines/weights/osnet_x0_25_msmt17.pt (sha256 6f57607f...f59f99)",
+    "default": "\"osnet-x0-25-msmt17\" (boxmot profile; weights auto-downloaded to <site-packages>/models/)",
+    "reason": "needed to run: same OSNet x0.25 MSMT17 weights, but fetched once to an explicit path so that boxmot does not write into the shared read-only env; the file name matches the profile, so boxmot applies the profile's fp32 / 256x128 resize settings"
+  },
+  "reid.device": {
+    "value": "cuda:0 (with CUDA_VISIBLE_DEVICES=1 -> physical GPU1)",
+    "default": "None (profile: device auto)",
+    "reason": "budget: ReID embeddings of up to 20 crops per frame on the GPU (the cluster's GPU slot gpu1b.lock); tracking itself is on the CPU"
+  },
+  "frame_rate": {
+    "value": "not set",
+    "default": "no such parameter in boxmot 26.0.0 BotSort (lifetime max_lost_frames=40 counts frames)",
+    "reason": "documented only: the video is 30 fps"
+  }
+}

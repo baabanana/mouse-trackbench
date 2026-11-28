@@ -1,0 +1,83 @@
+{
+ "_comment": "M01 idtracker.ai 6.0.14. Every key of settings.toml (as run) plus the run-time switches set by run.sh. Defaults are those of idtracker.ai 6.0.14 (idtrackerai/session.py, idtrackerai/utils/confparams.py). Everything not listed is the idtracker.ai default.",
+ "video_paths": {
+  "value": ["/workspace/data/rec1_0000-0400.mp4"],
+  "default": null,
+  "reason": "input (required, no default): 0:00-4:00, 7200 frames, 1024x1024, 30 fps"
+ },
+ "number_of_animals": {
+  "value": 19,
+  "default": 0,
+  "reason": "scene parameter: 19 mice; idtracker.ai refuses to track with identities while it is 0 (unset)"
+ },
+ "intensity_ths": {
+  "value": [0, 85],
+  "default": null,
+  "reason": "scene parameter (required, no default): with use_bkg false, pixels with gray value in [0, 85] are foreground (black mice on a light floor); chosen by looking at idtracker.ai's own segmentation on 10 frames, no gold standard"
+ },
+ "area_ths": {
+  "value": [250, 20000],
+  "default": null,
+  "reason": "scene parameter (required, no default): blob area in px; lower bound drops floor dirt and wall seams, upper bound only guards against huge dark regions"
+ },
+ "use_bkg": {
+  "value": false,
+  "default": false,
+  "reason": "same as the default, written explicitly: plain intensity threshold; no background subtraction, which would absorb mice that stay still for minutes at the feeders"
+ },
+ "roi_list": {
+  "value": ["+ Polygon [[125, 35], [930, 35], [1010, 115], [1010, 910], [930, 990], [125, 990], [45, 910], [45, 115]]"],
+  "default": null,
+  "reason": "scene parameter: arena rectangle x 45-1010, y 35-990 (keeps the wall door holes) with each corner cut by a right triangle with 80 px legs (dark corner seams merged with mice standing in the corner)"
+ },
+ "check_segmentation": {
+  "value": false,
+  "default": false,
+  "reason": "same as the default, written explicitly: true would abort tracking if any frame had more blobs than animals (the run had 0 such frames)"
+ },
+ "device": {
+  "value": "cuda:0",
+  "default": "",
+  "reason": "needed to run: with CUDA_VISIBLE_DEVICES=1 the only visible GPU is physical GPU1 (the default '' would also pick cuda)"
+ },
+ "data_policy": {
+  "value": "all",
+  "default": "idmatcher.ai",
+  "reason": "output only: the default deletes session_M01/bounding_box_images and session_M01/crossings_detector at the end; we keep every file"
+ },
+ "trajectories_formats": {
+  "value": ["h5", "npy", "csv"],
+  "default": ["h5", "npy", "csv"],
+  "reason": "same as the default, written explicitly"
+ },
+ "name": {
+  "value": "M01",
+  "default": "",
+  "reason": "output only: session folder session_M01 (the default '' names it after the video file stem)"
+ },
+ "tracking_intervals": {
+  "value": null,
+  "default": null,
+  "reason": "full run: whole video (default). Smoke run only: [[0, 900]] from OUT/settings_smoke.toml (run.sh smoke)"
+ },
+ "env:CUDA_VISIBLE_DEVICES": {
+  "value": "1",
+  "default": null,
+  "reason": "needed to run: gpu-server GPU1, the GPU assigned to this method (lock /workspace/locks/gpu1b.lock)"
+ },
+ "env:IDTRACKERAI_DISABLE_ANALYTICS": {
+  "value": "1",
+  "default": null,
+  "reason": "privacy: stops the usage report idtracker.ai's CLI POSTs to analytics.polaviejalab.org on every start (set for the full run; the smoke run did not set it). No effect on tracking"
+ },
+ "env:QT_QPA_PLATFORM": {
+  "value": "offscreen",
+  "default": null,
+  "reason": "needed to run headless (precaution: the --track path never opened a window)"
+ },
+ "env:OMP_NUM_THREADS": {
+  "value": "16",
+  "default": null,
+  "reason": "cluster rule: at most 16 CPU threads (also MKL/OPENBLAS/NUMEXPR_NUM_THREADS)"
+ }
+}

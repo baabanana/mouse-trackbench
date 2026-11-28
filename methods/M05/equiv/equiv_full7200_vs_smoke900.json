@@ -1,0 +1,13 @@
+{
+ "run_a": "/workspace/runs/M05_sam21/full7200",
+ "run_b": "/workspace/runs/M05_sam21/smoke900",
+ "n_frames": 900,
+ "masks_in_both": 14400,
+ "bit_identical": 14400,
+ "only_in_a": 0,
+ "only_in_b": 0,
+ "iou_min": 1.0,
+ "iou_p1": 1.0,
+ "iou_mean": 1.0,
+ "first_differing_frame_obj": null
+}

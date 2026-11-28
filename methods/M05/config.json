@@ -1,0 +1,47 @@
+{
+ "prompt_frame": {
+  "value": "video frame 0 only (frame_id 4052512); no prompt is ever added afterwards",
+  "default": null,
+  "reason": "experiment design (M05): pure propagation from a single prompted frame; SAM 2 itself needs user prompts"
+ },
+ "prompt_boxes": {
+  "value": "every v4 detection on frame 0 with score >= 0.35 (16 boxes), one obj_id per box (0..15, ordered by detection_id), add_new_points_or_box(box=[x1,y1,x2,y2])",
+  "default": null,
+  "reason": "experiment design: the boxes come from our v4 detector (X1) at the threshold its own tracker uses (0.35); 3 of the 19 mice have no such box on frame 0 and are never tracked"
+ },
+ "checkpoint": {
+  "value": "sam2.1_hiera_large.pt + configs/sam2.1/sam2.1_hiera_l.yaml",
+  "default": "no default; the official README example uses exactly this pair",
+  "reason": "largest SAM 2.1 model, as in the official example"
+ },
+ "frame_loading": {
+  "value": "on demand, one frame at a time (run.py LazyJPEGFrames replaces sam2.sam2_video_predictor.load_video_frames at run time)",
+  "default": "eager: all frames as one float32 (N,3,1024,1024) tensor (sam2/utils/misc.py load_video_frames_from_jpg_images)",
+  "reason": "needed to run: 7200 x 3 x 1024 x 1024 x 4 B = 90.6 GB; per-frame values identical to the official loader (check_equiv.py: 4800/4800 masks bit-identical on frames 0-299)"
+ },
+ "non_cond_frame_outputs_kept_per_object": {
+  "value": 17,
+  "default": "all frames (never dropped during propagation)",
+  "reason": "needed to run: tracking frame t+1 reads only frames t-5..t (mask memory, num_maskmem 7) and t-14..t (object pointers, max_obj_ptrs_in_encoder 16); 15 + 2 margin kept, the conditioning frame 0 is never dropped; same masks as the official pipeline (check_equiv.py)"
+ },
+ "fill_holes_postprocessing": {
+  "value": "skipped (sam2._C not built, SAM2_BUILD_CUDA=0); SAM 2 warns once and returns the mask unchanged",
+  "default": "applied (fill_hole_area=8 on the 256x256 low-res mask) when sam2._C is built",
+  "reason": "needed to run: no nvcc in the container; acts on the output mask only, after the memory encoder"
+ },
+ "frames": {
+  "value": 7200,
+  "default": "whole input video",
+  "reason": "scoring window 0:00-4:00 (rec1_0000-0400_copy.mp4 has exactly 7200 frames)"
+ },
+ "lost_if_mask_area_below_px2": {
+  "value": 100,
+  "default": null,
+  "reason": "conversion rule (ours): a mask with fewer than 100 pixels (logit > 0) is reported as missing; never triggered in this run"
+ },
+ "box_from_mask": {
+  "value": "bounding box of the largest 8-connected component of the mask (logit > 0 at 1024x1024)",
+  "default": null,
+  "reason": "conversion rule (ours) for the common result.csv; SAM 2 outputs masks only"
+ }
+}

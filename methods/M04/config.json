@@ -1,0 +1,67 @@
+{
+ "individuals": {
+  "value": "individual1 ... individual22 (22 names)",
+  "default": "set by the user (create_new_project writes placeholder names)",
+  "reason": "needed to run: a DLC multi-animal project needs at least as many individuals as the most crowded labelled image (22 mice); the dataset has no identities, so mice are assigned to individuals in label-file order"
+ },
+ "multianimalbodyparts": {
+  "value": ["nose", "left_ear", "right_ear", "neck", "back", "tail_base", "head", "lumbar"],
+  "default": "set by the user",
+  "reason": "scene: the 8 keypoints of our dataset (same data as the v4 detector); no uniquebodyparts"
+ },
+ "train_test_split": {
+  "value": "dataset split: train 1237 images (5169 mice) / val 142 images (469 mice), passed as trainIndices / testIndices; test split (138) unused",
+  "default": "random split with TrainingFraction 0.95",
+  "reason": "fairness: same training and validation images as the v4 detector"
+ },
+ "TrainingFraction": {
+  "value": [0.9],
+  "default": [0.95],
+  "reason": "needed to run: with custom indices DLC names the shuffle by round(1237/1379, 2) = 0.9 but leaves the config at [0.95], so train_network(trainingsetindex=0) cannot find the shuffle"
+ },
+ "skeleton": {
+  "value": "nose-head, left_ear-head, right_ear-head, head-neck, neck-back, back-lumbar, lumbar-tail_base",
+  "default": "empty",
+  "reason": "plotting only; the PAF graph is DLC's default fully connected graph (28 edges)"
+ },
+ "epochs": {
+  "value": 80,
+  "default": 200,
+  "reason": "budget: 60-minute training cap"
+ },
+ "runner.scheduler.params.milestones": {
+  "value": [36, 48],
+  "default": [90, 120],
+  "reason": "budget: scaled with the epochs (same fractions 90/200 and 120/200 of training); lr_list [[1e-4], [1e-5]] unchanged"
+ },
+ "save_epochs": {
+  "value": 5,
+  "default": 25,
+  "reason": "budget: a stop by the time cap loses at most 5 epochs"
+ },
+ "max_snapshots_to_keep": {
+  "value": 1000,
+  "default": 5,
+  "reason": "bookkeeping: keep every snapshot; no effect on the model"
+ },
+ "train_settings.dataloader_workers": {
+  "value": 8,
+  "default": 0,
+  "reason": "speed only"
+ },
+ "train_settings.dataloader_pin_memory": {
+  "value": true,
+  "default": false,
+  "reason": "speed only"
+ },
+ "training_wall_clock_cap": {
+  "value": "timeout 56m around train_network (shuffle 2)",
+  "default": "none",
+  "reason": "budget: 60 minutes minus the time already used by the timing probe and the failed first start; not reached (80 epochs finished in 3120 s)"
+ },
+ "n_tracks": {
+  "value": 19,
+  "default": "number of individuals in config.yaml (22)",
+  "reason": "scene parameter: 19 mice in the arena"
+ }
+}

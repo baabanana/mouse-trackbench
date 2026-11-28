@@ -1,0 +1,31 @@
+# M01 idtracker.ai 6.0.14 settings (loaded with `idtrackerai --load settings.toml --track`).
+# Only scene parameters are set; everything else is the idtracker.ai default.
+# Segmentation parameters were chosen by looking at idtracker.ai's own segmentation drawn on 10 frames
+# (preview_segmentation.py; frames 0 332 870 1049 2000 3086 3554 4276 6440 6657, incl. crowded wall frames).
+# See README.md for the reasoning.
+
+video_paths = ["/workspace/data/rec1_0000-0400.mp4"]
+number_of_animals = 19
+
+# black mice on a light floor: pixels with gray value in [0, 85] are foreground (no background subtraction)
+intensity_ths = [0, 85]
+use_bkg = false
+# single mouse body (tail mostly excluded) ~550-900 px at this threshold; floor dirt / wall seams < 200 px.
+# upper bound only guards against huge dark regions (19 mice x ~800 px = 15200)
+area_ths = [250, 20000]
+
+# arena rectangle x 45-1010, y 35-990 (keeps the wall door holes), with the four wall corners cut off
+# (dark corner seams merged with mice standing in the corner)
+roi_list = ["+ Polygon [[125, 35], [930, 35], [1010, 115], [1010, 910], [930, 990], [125, 990], [45, 910], [45, 115]]"]
+
+# never abort when a frame has more blobs than animals (default is already false; set explicitly)
+check_segmentation = false
+
+# GPU: run.sh sets CUDA_VISIBLE_DEVICES=1, so cuda:0 is physical GPU1
+device = "cuda:0"
+
+# output only: keep every session folder idtracker.ai creates (its default policy "idmatcher.ai" removes
+# bbox_images/ and crossings_detector/ at the end; we never delete anything on the cluster)
+data_policy = "all"
+trajectories_formats = ["h5", "npy", "csv"]
+name = "M01"

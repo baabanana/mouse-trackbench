@@ -1,0 +1,52 @@
+{
+ "status": {
+  "value": "not run: no result; every attempt stopped in the 900-frame smoke (last one: CUDA out of memory after 16 frames on an RTX 3090)",
+  "default": null,
+  "reason": "documented only; see README section 7"
+ },
+ "model": {
+  "value": "SAM 3.1 Object Multiplex, sam3.1_multiplex.pt, sam3.model_builder.build_sam3_predictor(version=\"sam3.1\") = build_sam3_multiplex_video_predictor",
+  "default": "build_sam3_predictor's default version is \"sam3.1\"; the official SAM 3.1 notebook (examples/sam3.1_video_predictor_example.ipynb) calls build_sam3_multiplex_video_predictor()",
+  "reason": "the builder docstring calls it the recommended entry point for SAM 3.1 multiplex video tracking"
+ },
+ "text_prompt": {
+  "value": "\"mouse\", add_prompt(frame_index=0, text=\"mouse\"), given once; the detector searches every frame for new instances of the prompt",
+  "default": null,
+  "reason": "experiment design (M06): the model finds and tracks the animals itself from a text prompt, no external detections"
+ },
+ "use_fa3": {
+  "value": false,
+  "default": true,
+  "reason": "needed to run: FlashAttention-3 (optional dependency flash-attn-3, Hopper GPUs) is not installed and does not support the RTX 3090 (sm_86); attention goes through PyTorch scaled_dot_product_attention"
+ },
+ "max_num_objects": {
+  "value": 32,
+  "default": 16,
+  "reason": "scene parameter: 19 mice in the arena, the builder default 16 would cap the number of tracked objects; 32 = 2 multiplex buckets of multiplex_count 16 (16 in build_sam3_predictor / build_sam3_multiplex_video_predictor; the model class itself defaults to 128)"
+ },
+ "offload_video_to_cpu": {
+  "value": true,
+  "default": false,
+  "reason": "needed to run: start_session request option; frames are stored as 3 x 1008 x 1008 float16 = 6 096 384 B each (5.5 GB for the 900-frame smoke, 43.9 GB for 7200 frames), kept in CPU RAM instead of GPU memory"
+ },
+ "propagation_direction": {
+  "value": "forward",
+  "default": "both",
+  "reason": "no effect: the prompt is on frame 0, and the backward pass of \"both\" has the empty processing order range(-1, -1, -1) (Sam3MultiplexTracking._get_processing_order)"
+ },
+ "evict_cached_frame_outputs": {
+  "value": true,
+  "default": false,
+  "reason": "budget (memory): pops the per-frame entry of inference_state[\"cached_frame_outputs\"] after it is yielded; run.py writes each frame to its own arrays at once; the tracking state is not touched"
+ },
+ "segmenting": {
+  "value": "900-frame smoke first; the full run's segment length L and overlap O chosen by decide_segments.py from the smoke's memory growth: largest L in (7200, 3600, 2400, 1800, 1200, 900) with predicted GPU peak <= 11 GiB and RSS <= 90 GiB, O = 0 if L = 7200 else 30, fallback 900/30; each segment a fresh session re-prompted with \"mouse\" on its first frame; ids joined by convert.py (mask IoU on the overlap, Hungarian, score >= 0.5). Never ran: no smoke completed",
+  "default": "one session over the whole video",
+  "reason": "budget: the cluster rule of about 9 GB GPU memory per job on a shared card, and CPU RAM; the attempts never got past the smoke, so no segment length was ever chosen"
+ },
+ "PYTORCH_CUDA_ALLOC_CONF": {
+  "value": "unset (empty) in run.sh; attempt e used expandable_segments:True",
+  "default": "unset",
+  "reason": "attempt e only, to rule out fragmentation; it did not change the outcome (OOM)"
+ }
+}

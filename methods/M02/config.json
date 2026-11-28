@@ -1,0 +1,72 @@
+{
+ "track_max_individuals": {
+  "value": 19,
+  "default": 1024,
+  "reason": "scene parameter: 19 mice in the arena (task definition)"
+ },
+ "detect_type": {
+  "value": "background_subtraction",
+  "default": "none",
+  "reason": "defines M02: TRex's official background-subtraction segmentation (average of average_samples=25 frames, method mean, absolute difference)"
+ },
+ "detect_threshold": {
+  "value": 35,
+  "default": 15,
+  "reason": "scene parameter: chosen by eye from previews of TRex's segmentation rule at 15/25/35/50 on 4 frames (prep.py scene); 15/25 keep bedding noise and background ghosts, 50 starts losing mice next to dark spots; no ground truth or score used"
+ },
+ "cm_per_pixel": {
+  "value": 0.16,
+  "default": 0,
+  "reason": "scene parameter (estimate): v4 keypoint nose-tail_base length p90 = 56.2 px taken as about 9 cm adult body length; the real arena size is not recorded. Only sets the cm units of track_size_filter and track_max_speed"
+ },
+ "meta_real_width": {
+  "value": 163.84,
+  "default": 0,
+  "reason": "= 1024 px * 0.16 so that TRex's own cm_per_pixel derivation agrees with cm_per_pixel"
+ },
+ "track_size_filter": {
+  "value": [[4, 41]],
+  "default": [],
+  "reason": "scene parameter: [4,41] cm2 = [156,1602] px2 of thresholded mouse pixels; at threshold 35 single mice were ~400-1300 px2 and two touching mice ~1700-2800 px2 (above the upper bound TRex treats a blob as possibly several animals and tries to split it)"
+ },
+ "track_max_speed": {
+  "value": 120,
+  "default": 0,
+  "reason": "scene parameter: 120 cm/s = 750 px/s = 25 px/frame; v4 box nearest-neighbour displacement p99.5 = 17.3 px/frame"
+ },
+ "track_include": {
+  "value": [[[45, 35], [1010, 35], [1010, 990], [45, 990]]],
+  "default": [],
+  "reason": "scene parameter: arena ROI from docs/agent-brief.md (all v4 boxes lie in x 45-1010, y 35-990), pixel coordinates"
+ },
+ "auto_train": {
+  "value": "true in trex_params.settings, overridden by -auto_train false on the command line of the convert call that produced the result",
+  "default": false,
+  "reason": "the experiment card asks for visual identification (true); it crashes in TRex 2.0.1 on this video (README section 7), so the delivered run only converts + tracks"
+ },
+ "gpu_torch_device": {
+  "value": "cuda in trex_params.settings, overridden by -gpu_torch_device cpu on the convert call (with CUDA_VISIBLE_DEVICES empty)",
+  "default": "automatic",
+  "reason": "needed to run: the GPU is only used by the visual-identification step, which runs under the GPU lock"
+ },
+ "app_check_for_updates": {
+  "value": "manually",
+  "default": "none",
+  "reason": "no network: 'manually' = never check online automatically (default 'none' = not decided yet, the GUI would ask)"
+ },
+ "output_fields": {
+  "value": [["X", ["RAW", "WCENTROID"]], ["Y", ["RAW", "WCENTROID"]], ["X", ["RAW", "CENTROID"]], ["Y", ["RAW", "CENTROID"]], ["frame", []], ["missing", []], ["num_pixels", []], ["blobid", []], ["blob_x", []], ["blob_y", []], ["blob_width", []], ["blob_height", []], ["tracklet_id", []], ["visual_identification_p", []], ["time", []]],
+  "default": "X/Y (WCENTROID, HEAD), VX/VY/AX/AY, ANGLE, midline, SPEED, ... (no blob bounds)",
+  "reason": "needed for the output: blob bounds give the box of the common result format; export only, no effect on tracking"
+ },
+ "command_line": {
+  "value": "trex -i VIDEO -d OUT/convert -s OUT/trex_params.settings -task convert -nowindow -auto_quit -auto_train false -gpu_torch_device cpu [-video_conversion_range [0,N] if N<7200]",
+  "default": "GUI",
+  "reason": "needed to run: headless batch mode (no DISPLAY in the container); -video_conversion_range only for the 900-frame smoke run"
+ },
+ "environment": {
+  "value": "YOLO_OFFLINE=1, OMP/MKL/OPENBLAS/NUMEXPR_NUM_THREADS=16, taskset -c 32-47, QT_QPA_PLATFORM=offscreen, LD_PRELOAD=libnss_wrapper.so (+NSS_WRAPPER_PASSWD/GROUP), HOME=/workspace/methods/trex/home",
+  "default": "-",
+  "reason": "telemetry off (ultralytics); cluster rule <= 16 CPU threads; nss_wrapper needed to start TRex at all (README section 7)"
+ }
+}

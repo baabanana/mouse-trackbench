@@ -1,0 +1,18 @@
+[project]
+name = "mouse-trackbench"
+version = "1.0.0"
+description = "Benchmark of published long-term multi-animal tracking methods on 4 minutes of 19 RFID-tagged mice, with one scorer for all"
+readme = "README.en.md"
+license = "AGPL-3.0-only"
+requires-python = "==3.11.*"
+# pinned to the versions that produced the reported numbers (bootstrap intervals and assignments must not move)
+dependencies = ["numpy==2.4.6", "pandas==3.1.1", "scipy==1.17.1", "opencv-python-headless==5.1.0.95"]  # opencv: only because the idgold command line imports its render module
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

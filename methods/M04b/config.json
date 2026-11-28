@@ -1,0 +1,17 @@
+{
+ "inherited_from_M04": {
+  "value": "M04's trained model (shuffle 2, snapshot-best-080.pt, PAF graph pruned by evaluate_network), M04's detections, assemblies and ellipse tracklets (copied from the M04 analyze folder); see methods/M04/config.json",
+  "default": "-",
+  "reason": "M04b = M04 + transformer re-ID; everything upstream of stitching is M04"
+ },
+ "n_tracks": {
+  "value": 19,
+  "default": "None (= number of individuals in config.yaml, 22)",
+  "reason": "scene parameter: 19 mice in the arena"
+ },
+ "transformer_checkpoint_folder": {
+  "value": "<out_dir>/reid (ckpt_folder and destfolder)",
+  "default": "the shuffle's train folder in the project",
+  "reason": "bookkeeping: never write into the (shared, archived) model folder; no effect on behaviour"
+ }
+}
